@@ -1,7 +1,7 @@
 # Copyright © 2026 Dell Inc. or its subsidiaries. All Rights Reserved.
 #
 # Dell Technologies, Dell and other trademarks are trademarks of Dell Inc.
-# or its subsidiaries. Other trademarks may be trademarks of their respective 
+# or its subsidiaries. Other trademarks may be trademarks of their respective
 # owners.
 
 include images.mk
@@ -30,9 +30,9 @@ clean:
 	rm -rf csm-common.mk
 	rm -rf vendor
 
-.PHONY: test
-test:
-	go test -count=1 -cover -race -timeout 30s -short ./...
+.PHONY: unit-test
+unit-test:
+	@bash -c 'eval "$$(cd ../.. && tools/get-project-ci-params.sh karavi-metrics-powerflex)"; GITHUB_OUTPUT=/dev/null ../../.github/actions/go-code-tester/entrypoint.sh "$$CODE_COVERAGE_TARGET" "." "$$SKIP_LIST" "true" "$$SKIP_TEST" "$$RUN_TEST" "$$EXCLUDE_DIRECTORIES"'
 
 .PHONY: check
 check:
