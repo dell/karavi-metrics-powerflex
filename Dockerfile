@@ -13,7 +13,6 @@
 
 ARG BASEIMAGE
 ARG GOIMAGE
-ARG VERSION="1.15.0"
 
 # Build the sdk binary
 FROM $GOIMAGE as builder
@@ -32,12 +31,13 @@ RUN CGO_ENABLED=0 GOOS=linux go build -mod=vendor -o /go/src/service /go/src/$AP
 # Build the sdk image
 FROM $BASEIMAGE as final
 ARG VERSION
+ARG RELEASE
 LABEL vendor="Dell Technologies" \
       maintainer="Dell Technologies" \
       name="csm-metrics-powerflex" \
       summary="Dell Container Storage Modules (CSM) for Observability - Metrics for PowerFlex" \
       description="Provides insight into storage usage and performance as it relates to the CSI (Container Storage Interface) Driver for Dell PowerFlex" \
-      release="1.17.0" \
+      release=$RELEASE \
       version=$VERSION \
       license="Apache-2.0"
 COPY /licenses /licenses

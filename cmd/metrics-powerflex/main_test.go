@@ -1,5 +1,5 @@
 /*
- Copyright (c) 2025  Dell Inc. or its subsidiaries. All Rights Reserved.
+ Copyright (c) 2025-2026 Dell Inc. or its subsidiaries. All Rights Reserved.
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -136,6 +136,13 @@ func TestFatalPathHelper(t *testing.T) {
 		viper.Set("POWERFLEX_SDC_IO_POLL_FREQUENCY", "30")
 		viper.Set("POWERFLEX_VOLUME_IO_POLL_FREQUENCY", "25")
 		viper.Set("POWERFLEX_STORAGE_POOL_POLL_FREQUENCY", "-1")
+		updateTickIntervals(&entrypoint.Config{})
+	case "updateTickIntervals/Invalid Topology Metrics":
+		viper.Reset()
+		viper.Set("POWERFLEX_SDC_IO_POLL_FREQUENCY", "30")
+		viper.Set("POWERFLEX_VOLUME_IO_POLL_FREQUENCY", "25")
+		viper.Set("POWERFLEX_STORAGE_POOL_POLL_FREQUENCY", "15")
+		viper.Set("POWERFLEX_TOPOLOGY_METRICS_POLL_FREQUENCY", "invalid")
 		updateTickIntervals(&entrypoint.Config{})
 	case "updateService/Invalid Value":
 		viper.Reset()
@@ -735,6 +742,14 @@ func TestUpdateTickIntervals(t *testing.T) {
 			expectedStoragePool: defaultTickInterval,
 			expectPanic:         true,
 		},
+		{
+			name:               "Invalid Topology Metrics",
+			sdcIOFreq:          "30",
+			volumeIOFreq:       "25",
+			storagePoolFreq:    "15",
+			topologyMetricFreq: "invalid",
+			expectPanic:        true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -763,6 +778,9 @@ func TestUpdateTickIntervals(t *testing.T) {
 				}
 				if tt.name == "Negative Storage Pool" {
 					want = "Invalid POWERFLEX_STORAGE_POOL_POLL_FREQUENCY value. Must be greater than 0"
+				}
+				if tt.name == "Invalid Topology Metrics" {
+					want = "Invalid POWERFLEX_TOPOLOGY_METRICS_POLL_FREQUENCY. Specify a valid number"
 				}
 				assertFatalPath(t, "updateTickIntervals/"+tt.name, want)
 			} else {
@@ -1119,6 +1137,21 @@ func TestShouldStartObservabilityMetricsServer(t *testing.T) {
 	viper.Reset()
 	t.Setenv("X_CSI_METRICS_ENABLED", "true")
 	assert.True(t, shouldStartObservabilityMetricsServer())
+}
+
+func TestShouldStartObservabilityMetricsServerUsesViperSetting(t *testing.T) {
+	viper.Reset()
+	t.Setenv("X_CSI_METRICS_ENABLED", "false")
+	viper.Set("X_CSI_METRICS_ENABLED", "true")
+
+	assert.True(t, shouldStartObservabilityMetricsServer())
+}
+
+func TestShouldStartObservabilityMetricsServerDisabled(t *testing.T) {
+	viper.Reset()
+	t.Setenv("X_CSI_METRICS_ENABLED", "false")
+
+	assert.False(t, shouldStartObservabilityMetricsServer())
 }
 
 func TestStartMetricsServer(t *testing.T) {

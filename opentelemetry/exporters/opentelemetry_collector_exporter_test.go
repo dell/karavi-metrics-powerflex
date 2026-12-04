@@ -1,5 +1,5 @@
 /*
- Copyright (c) 2025 Dell Inc. or its subsidiaries. All Rights Reserved.
+ Copyright (c) 2025-2026 Dell Inc. or its subsidiaries. All Rights Reserved.
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -60,6 +60,19 @@ func TestInitExporter(t *testing.T) {
 			assert.Equal(t, err, tt.ExpectedError)
 		})
 	}
+}
+
+func TestSetExportFailureRecorder(t *testing.T) {
+	exporter := &OtlCollectorExporter{}
+	recorded := false
+
+	exporter.SetExportFailureRecorder(func() {
+		recorded = true
+	})
+
+	assert.NotNil(t, exporter.recordExportFailure)
+	exporter.recordExportFailure()
+	assert.True(t, recorded)
 }
 
 func TestOtlCollectorExporter_StopExporter(t *testing.T) {
